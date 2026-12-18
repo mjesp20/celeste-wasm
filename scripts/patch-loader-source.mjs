@@ -212,18 +212,20 @@ if (namespace) {
     ),
   );
   changes.push(`loader/CelestePaths.cs: default namespace "${namespace}"`);
-}
+
 // ---------------------------------------- stay in the page's fullscreen --
-// Upstream's WindowedHook forces IsFullScreen = false after every ApplyScreen,
-// and the ApplyChanges that follows makes SDL call document.exitFullscreen().
-// The page owns fullscreen here, so keep the backbuffer sizing and drop the
-// calls that ask the browser to leave it.
+// Upstream's WindowedHook forces IsFullScreen = false after ApplyScreen. FNA
+// then sees "windowed wanted, window fullscreen" and calls
+// SDL_SetWindowFullscreen(false), which exits the page's fullscreen. The page
+// owns fullscreen here, so tell FNA the window is fullscreen instead.
 
 edit('patcher/WindowedHook.cs', (src) =>
   src
-    .replace(/^[ \t]*orig_ApplyScreen\(\);\r?\n/m, '')
-    .replace(/^[ \t]*Monocle\.patch_Engine\.Graphics\.IsFullScreen = false;\r?\n/m, '')
-    .replace(/^[ \t]*Fullscreen = false;\r?\n/m, ''),
+    .replace(/IsFullScreen = false;/, 'IsFullScreen = true;')
+    .replace(/^([ \t]*)Fullscreen = false;/m, '$1Fullscreen = true;'),
 );
-changes.push('patcher/WindowedHook.cs: no longer forces windowed mode');
+changes.push('patcher/WindowedHook.cs: keeps the window fullscreen');
+
+for (const change of changes) console.log(`[patch] ${change}`);
+  
 for (const change of changes) console.log(`[patch] ${change}`);
