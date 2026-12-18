@@ -91,7 +91,10 @@ build_runtime() {
 
   if [[ ! -d "${SRC_DIR}/.git" ]]; then
     log "cloning ${RUNTIME_REPO}"
-    git clone --recursive "$RUNTIME_REPO" "$SRC_DIR"
+    git clone --recursive "$RUNTIME_REPO" "${SRC_DIR}.clone"
+    mkdir -p "$SRC_DIR"
+    cp -a "${SRC_DIR}.clone/." "$SRC_DIR/"
+    rm -rf "${SRC_DIR}.clone"
   fi
 
   # --force always, not only when a revision is pinned: the patch below rewrites
